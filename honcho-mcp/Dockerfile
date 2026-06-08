@@ -3,9 +3,11 @@
 # Install with --ignore-scripts to bypass the preinstall hook that blocks npm
 # NO SECRETS - HONCHO_API_URL is set via compose env, not baked in.
 #
-# Hardening (Option A): sed-patch config.ts to fail-loud if HONCHO_API_URL
-# is unset, instead of silently falling back to https://api.honcho.dev.
-# This prevents accidental data exfiltration to Plastic Labs' hosted API.
+# Hardening (cloudbsd patch): the pre-patched config.ts fails loud if
+# HONCHO_API_URL is unset, instead of silently falling back to
+# https://api.honcho.dev. This prevents accidental data exfiltration to
+# Plastic Labs' hosted API. The patch is applied at build time via
+# COPY patches/config.ts which overwrites the upstream copy.
 FROM node:20-slim
 
 WORKDIR /app
@@ -14,11 +16,13 @@ WORKDIR /app
 # excluding .dev.vars / node_modules / .wrangler)
 COPY mcp-src/ ./
 
-# Apply the MCP hardening patch (Option A: fail-loud)
-# Replaces:  baseUrl: env.HONCHO_API_URL?.trim() || "https://api.honcho.dev",
-# With:      baseUrl: env.HONCHO_API_URL?.trim() || (() => { throw new Error(...) })(),
-RUN sed -i 's|baseUrl: env\.HONCHO_API_URL?\.trim() || "https://api\.honcho\.dev",|baseUrl: env.HONCHO_API_URL?.trim() || (() => { throw new Error("HONCHO_API_URL must be set - refusing to fall back to https://api.honcho.dev to prevent silent data exfiltration"); })(),|' src/config.ts && \
-    grep -q "refusing to fall back" src/config.ts && \
+# Apply the MCP hardening patch: overwrite src/config.ts with the patched
+# version that throws if HONCHO_API_URL is unset.
+COPY patches/config.ts src/config.ts
+
+# Verify the hardening landed (fail loud if not)
+RUN grep -q "refusing to fall back" src/config.ts && \
+    ! grep -q "api.honcho.dev" src/config.ts && \
     echo "MCP hardening applied: fail-loud active"
 
 # Install deps with --ignore-scripts (per hard rule #11 in install doc)
