@@ -482,7 +482,7 @@ router_settings:
 
 
 litellm_settings:
-  master_key: "sk-be8cba0badbae6ef0d0e63b28fc91f0b39f07249fb0faee18854dd58b22b0806"
+  master_key: os.environ/LITELLM_MASTER_KEY
   drop_params: true
   set_verbose: true
   telemetry: false

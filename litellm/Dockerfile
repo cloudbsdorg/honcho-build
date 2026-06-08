@@ -11,7 +11,7 @@ COPY config.yaml /app/config.yaml
 
 # Verify config has the expected embedding routes + no literal secrets
 RUN grep -q "ollama-bge-m3" /app/config.yaml && \
-    ! grep -qE "sk-(be8cba0bad|cp-)" /app/config.yaml
+    ! grep -qE "sk-[A-Za-z0-9_-]{20,}" /app/config.yaml
 
 # litellm listens on 4000 by default
 EXPOSE 4000
