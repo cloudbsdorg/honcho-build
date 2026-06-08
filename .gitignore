@@ -1,0 +1,7 @@
+*.bak
+*.bak.*
+node_modules/
+.wrangler/
+*.tar
+*.log
+.DS_Store

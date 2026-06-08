@@ -1,0 +1,498 @@
+model_list:
+  - model_name: minimax
+    litellm_params:
+      model: minimax/MiniMax-M2.7-highspeed
+      api_key: os.environ/MINIMAX_API_KEY
+  - model_name: minimaxm3
+    litellm_params:
+      model: minimax/MiniMax-M3
+      api_key: os.environ/MINIMAX_API_KEY
+  - model_name: minimaxm3hs
+    litellm_params:
+      model: minimax/MiniMax-M3-highspeed
+      api_key: os.environ/MINIMAX_API_KEY
+  - model_name: minimax-embo-01
+    litellm_params:
+      model: minimax/embo-01
+      api_key: os.environ/MINIMAX_API_KEY
+    model_info:
+      dimensions: 1536
+  - model_name: nomic-embed
+    litellm_params:
+      model: ollama/nomic-embed-text
+      api_base: http://nginx-in:11434
+
+# ============================================================
+#  OLLAMA — local models
+# ============================================================
+# All point at the host's ollama daemon via host.docker.internal.
+# keep_alive keeps the model hot between calls (default 5m; bump for dev).
+
+  # ---- general chat ----
+  - model_name: ollama-llama2
+    litellm_params:
+      model: ollama_chat/llama2:latest
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-llama2-uncensored-70b
+    litellm_params:
+      model: ollama_chat/llama2-uncensored:70b
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-llama3.2
+    litellm_params:
+      model: ollama/llama3.2:latest
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-llama3.2-1b
+    litellm_params:
+      model: ollama_chat/llama3.2:1b
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-mistral-nemo
+    litellm_params:
+      model: ollama_chat/mistral-nemo:latest
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-phi3-14b
+    litellm_params:
+      model: ollama_chat/phi3:14b
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-gemma2-27b
+    litellm_params:
+      model: ollama_chat/gemma2:27b
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  # ---- gemma4 quantizations (different precisions) ----
+  - model_name: ollama-gemma4-31b-q4
+    litellm_params:
+      model: ollama_chat/gemma4:31b-it-q4_K_M
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-gemma4-31b-q8
+    litellm_params:
+      model: ollama_chat/gemma4:31b-it-q8_0
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-gemma4-31b
+    litellm_params:
+      model: ollama_chat/gemma4:31b-it-bf16
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-gemma4-e2b
+    litellm_params:
+      model: ollama_chat/gemma4:e2b-it-bf16
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  # ---- reasoning / strong models ----
+  - model_name: ollama-qwen3.5
+    litellm_params:
+      model: ollama_chat/qwen3.5:latest
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-gpt-oss-120b
+    litellm_params:
+      model: ollama_chat/gpt-oss:120b
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-exaone-deep-32b
+    litellm_params:
+      model: ollama_chat/exaone-deep:32b
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  # ---- code models ----
+  - model_name: ollama-qwen2.5-coder
+    litellm_params:
+      model: ollama_chat/qwen2.5-coder:latest
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-qwen2.5-coder-14b
+    litellm_params:
+      model: ollama_chat/qwen2.5-coder:14b
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-qwen3-coder-30b
+    litellm_params:
+      model: ollama_chat/qwen3-coder:30b
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-qwen3-coder-480b
+    litellm_params:
+      model: ollama_chat/qwen3-coder:480b
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-qwen3-coder-next
+    litellm_params:
+      model: ollama_chat/qwen3-coder-next:latest
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-qwen3-coder-next-q8
+    litellm_params:
+      model: ollama_chat/qwen3-coder-next:q8_0
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-deepseek-coder-33b
+    litellm_params:
+      model: ollama_chat/deepseek-coder:33b
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-wizardcoder-33b
+    litellm_params:
+      model: ollama_chat/wizardcoder:33b
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-codeqwen-7b
+    litellm_params:
+      model: ollama_chat/codeqwen:7b
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-yi-coder-9b
+    litellm_params:
+      model: ollama_chat/yi-coder:9b
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-opencoder
+    litellm_params:
+      model: ollama_chat/opencoder:latest
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+# ============================================================
+#  OLLAMA CLOUD — routed via ollama's :cloud feature
+#  (requires `ollama signin` once on the host)
+# ============================================================
+
+  - model_name: ollama-minimax-m3
+    litellm_params:
+      model: ollama_chat/minimax-m3:cloud
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-minimax-m2.7
+    litellm_params:
+      model: ollama_chat/minimax-m2.7:cloud
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-minimax-m2.5
+    litellm_params:
+      model: ollama_chat/minimax-m2.5:cloud
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-minimax-m2.1
+    litellm_params:
+      model: ollama_chat/minimax-m2.1:cloud
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-minimax-m2
+    litellm_params:
+      model: ollama_chat/minimax-m2:cloud
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-qwen3.6-35b
+    litellm_params:
+      model: ollama_chat/qwen3.6:35b
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-qwen3.6
+    litellm_params:
+      model: ollama_chat/qwen3.6:latest
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-deepseek-v4-pro
+    litellm_params:
+      model: ollama_chat/deepseek-v4-pro:cloud
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-deepseek-v4-flash
+    litellm_params:
+      model: ollama_chat/deepseek-v4-flash:cloud
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-deepseek-v3.1-671b
+    litellm_params:
+      model: ollama_chat/deepseek-v3.1:671b-cloud
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-deepseek-v3.2
+    litellm_params:
+      model: ollama_chat/deepseek-v3.2:cloud
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-kimi-k2.6
+    litellm_params:
+      model: ollama_chat/kimi-k2.6:cloud
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-kimi-k2.5
+    litellm_params:
+      model: ollama_chat/kimi-k2.5:cloud
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-kimi-k2-thinking
+    litellm_params:
+      model: ollama_chat/kimi-k2-thinking:cloud
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-kimi-k2-1t
+    litellm_params:
+      model: ollama_chat/kimi-k2:1t-cloud
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-gemma4-31b-cloud
+    litellm_params:
+      model: ollama_chat/gemma4:31b-cloud
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-gemma3-27b
+    litellm_params:
+      model: ollama_chat/gemma3:27b-cloud
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-glm-4.6
+    litellm_params:
+      model: ollama_chat/glm-4.6:cloud
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-glm-5
+    litellm_params:
+      model: ollama_chat/glm-5:cloud
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-glm-5.1
+    litellm_params:
+      model: ollama_chat/glm-5.1:cloud
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-qwen3-coder-480b-cloud
+    litellm_params:
+      model: ollama_chat/qwen3-coder:480b-cloud
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-qwen3-coder-next-cloud
+    litellm_params:
+      model: ollama_chat/qwen3-coder-next:cloud
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-qwen3-vl-235b
+    litellm_params:
+      model: ollama_chat/qwen3-vl:235b-instruct-cloud
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-gpt-oss-120b-cloud
+    litellm_params:
+      model: ollama_chat/gpt-oss:120b-cloud
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-mistral-large-3
+    litellm_params:
+      model: ollama_chat/mistral-large-3:675b-cloud
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-cogito-2.1
+    litellm_params:
+      model: ollama_chat/cogito-2.1:671b-cloud
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-gemini-3-flash
+    litellm_params:
+      model: ollama_chat/gemini-3-flash-preview:cloud
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-devstral-2
+    litellm_params:
+      model: ollama_chat/devstral-2:123b-cloud
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-devstral-small-2
+    litellm_params:
+      model: ollama_chat/devstral-small-2:24b-cloud
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-nemotron-3-nano
+    litellm_params:
+      model: ollama_chat/nemotron-3-nano:30b-cloud
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-nemotron-3-super
+    litellm_params:
+      model: ollama_chat/nemotron-3-super:cloud
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-rnj-1
+    litellm_params:
+      model: ollama_chat/rnj-1:8b-cloud
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-qwen3-next-80b
+    litellm_params:
+      model: ollama_chat/qwen3-next:80b-cloud
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-ministral-3b
+    litellm_params:
+      model: ollama_chat/ministral-3:3b-cloud
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-ministral-8b
+    litellm_params:
+      model: ollama_chat/ministral-3:8b-cloud
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-ministral-14b
+    litellm_params:
+      model: ollama_chat/ministral-3:14b-cloud
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-qwen3.5-cloud
+    litellm_params:
+      model: ollama_chat/qwen3.5:cloud
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+  - model_name: ollama-qwen3.5-397b
+    litellm_params:
+      model: ollama_chat/qwen3.5:397b-cloud
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+
+
+  # 768-dim, the default pick for local RAG
+  - model_name: ollama-nomic-embed
+    litellm_params:
+      model: ollama/nomic-embed-text:latest
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+    model_info:
+      dimensions: 768
+
+  # 1024-dim, multilingual, strong on long passages
+  - model_name: ollama-bge-m3
+    litellm_params:
+      model: ollama/bge-m3:latest
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+    model_info:
+      dimensions: 1024
+
+  # 768-dim, English-focused, 8192 context — v1.5 is the current best nomic
+  - model_name: ollama-nomic-embed-v15
+    litellm_params:
+      model: ollama/nomic-embed-text:v1.5
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+    model_info:
+      dimensions: 768
+
+  # 4096-dim, 32k context — for very long passages / code
+  - model_name: ollama-qwen3-embed-8b
+    litellm_params:
+      model: ollama/qwen3-embedding:8b
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+    model_info:
+      dimensions: 4096
+
+  # 1024-dim, very strong on English retrieval
+  - model_name: ollama-mxbai-embed
+    litellm_params:
+      model: ollama/mxbai-embed-large:latest
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+    model_info:
+      dimensions: 1024
+
+  # 384-dim, tiny, fast — good for prototyping
+  - model_name: ollama-all-minilm
+    litellm_params:
+      model: ollama/all-minilm:latest
+      api_base: http://nginx-in:11434
+      keep_alive: 30m
+    model_info:
+      dimensions: 384
+
+
+router_settings:
+  default_team_id: "chat"
+  num_retries: 2
+  timeout: 60
+  redis_host: redis
+  redis_port: 6379
+  enable_pre_call_checks: true
+  routing_strategy: usage-based-routing-v2   # or: simple-shuffle, least-busy, latency-based
+
+
+litellm_settings:
+  master_key: "sk-be8cba0badbae6ef0d0e63b28fc91f0b39f07249fb0faee18854dd58b22b0806"
+  drop_params: true
+  set_verbose: true
+  telemetry: false
+  cache: true
+  cache_params:
+    type: redis
+    host: redis
+    port: 6379
+    ttl: 600
+
+general_settings:
+  proxy_batch_write_at: 5
+  disable_spend_logs: false
