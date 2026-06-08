@@ -20,9 +20,13 @@ COPY mcp-src/ ./
 # version that throws if HONCHO_API_URL is unset.
 COPY patches/config.ts src/config.ts
 
-# Verify the hardening landed (fail loud if not)
+# Verify the hardening landed. Two checks:
+#  1) the patched error message is present ("refusing to fall back")
+#  2) the silent-fallback pattern (|| "https://api.honcho.dev") is gone.
+# The second check is anchored to the exact OR-fallback pattern, NOT a bare
+# mention of api.honcho.dev (which appears in the new error message text).
 RUN grep -q "refusing to fall back" src/config.ts && \
-    ! grep -q "api.honcho.dev" src/config.ts && \
+    ! grep -qE '(^|[^\\])\|\| *"https://api\.honcho\.dev"' src/config.ts && \
     echo "MCP hardening applied: fail-loud active"
 
 # Install deps with --ignore-scripts (per hard rule #11 in install doc)

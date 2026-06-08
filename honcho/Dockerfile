@@ -6,11 +6,14 @@
 # Patches applied:
 #   prompts.py     - "OUTPUT FORMAT" hint at top of deriver prompt
 #   json_parser.py - unwrap_markdown_codeblock() to strip ``` fences
+#
+# To pin a different version: pass --build-arg HONCHO_TAG=vX.Y.Z to docker build.
 
+FROM python:3.13-slim-bookworm AS base
+
+# Override at build time with --build-arg HONCHO_TAG=vX.Y.Z
+# Must be declared AFTER FROM to be in scope for the RUN below
 ARG HONCHO_TAG=v3.0.9
-ARG PYTHON_TAG=3.13-slim-bookworm
-
-FROM python:${PYTHON_TAG} AS base
 
 # Install git (for cloning upstream) - the slim-bookworm base doesn't include it
 RUN apt-get update && \
@@ -31,7 +34,7 @@ ENV UV_COMPILE_BYTECODE=1 \
     HOME=/app
 
 # Fetch the upstream source at the pinned tag (depth 1 keeps the clone small)
-RUN git clone --depth 1 --branch ${HONCHO_TAG} --recurse-submodules \
+RUN git clone --depth 1 --branch ${HONCHO_TAG} \
         https://github.com/plastic-labs/honcho.git /tmp/honcho-src && \
     cp -a /tmp/honcho-src/. /app/ && \
     rm -rf /tmp/honcho-src /app/.git /app/.github
