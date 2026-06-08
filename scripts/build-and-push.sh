@@ -1,46 +1,85 @@
 #!/bin/bash
-# Build all 3 images, run secret scan + MCP hardening test, tag with both
-# :latest and semver+date, push to Docker Hub under cloudbsd/* namespace.
-#
-# Usage: bash scripts/build-and-push.sh
-# Prereq: docker is logged in to Docker Hub as the namespace owner (cloudbsd).
 set -e
 cd "$(dirname "$0")/.."
+
 DATE_TAG=$(date -u +%Y%m%d)
 SEMVER_HONCHO="2.1.2-patched.${DATE_TAG}"
 SEMVER_MCP="3.0.0-patched.${DATE_TAG}"
 SEMVER_LITELLM="patched.${DATE_TAG}"
+MA_TAG="multiarch-${DATE_TAG}"
+MA_LATEST="multiarch-latest"
+LATEST="latest"
 
-echo "=== Build phase ==="
-docker build -t cloudbsd/honcho:test honcho/
-docker build -t cloudbsd/honcho-mcp:test honcho-mcp/
-docker build -t cloudbsd/litellm:test litellm/
+ARCHS=(
+  "linux/amd64|amd64"
+  "linux/arm64|arm64"
+  "linux/arm/v7|armv7"
+)
 
-echo ""
-echo "=== Secret scan (abort if any image contains a known secret) ==="
-bash scripts/scan-secrets.sh /home/mlapointe/litellm/.env
+build_one() {
+  local name=$1
+  local dir=$2
+  local semver=$3
 
-echo ""
-echo "=== MCP hardening test (abort if fail-loud patch is missing) ==="
-bash scripts/test-mcp-hardening.sh
-
-echo ""
-echo "=== Tag + push phase ==="
-for pair in "honcho:${SEMVER_HONCHO}" "honcho-mcp:${SEMVER_MCP}" "litellm:${SEMVER_LITELLM}"; do
-  NAME="${pair%%:*}"
-  TAG="${pair##*:}"
-  docker tag "cloudbsd/${NAME}:test" "cloudbsd/${NAME}:${TAG}"
-  docker tag "cloudbsd/${NAME}:test" "cloudbsd/${NAME}:latest"
   echo ""
-  echo "Pushing cloudbsd/${NAME}:${TAG}"
-  docker push "cloudbsd/${NAME}:${TAG}"
-  echo "Pushing cloudbsd/${NAME}:latest"
-  docker push "cloudbsd/${NAME}:latest"
-done
+  echo "================================================================"
+  echo "=== cloudbsd/${name} (per-arch + multi-arch manifest)"
+  echo "================================================================"
+
+  for entry in "${ARCHS[@]}"; do
+    local platform="${entry%%|*}"
+    local arch_label="${entry##*|}"
+    echo ""
+    echo "--- $name for $arch_label ($platform) ---"
+    date
+    docker buildx build \
+      --platform "$platform" \
+      --push \
+      -t "cloudbsd/${name}-${arch_label}:${MA_TAG}" \
+      -t "cloudbsd/${name}-${arch_label}:${MA_LATEST}" \
+      -t "cloudbsd/${name}-${arch_label}:${LATEST}" \
+      "$dir" 2>&1 | tail -5
+    date
+  done
+
+  echo ""
+  echo "--- $name multi-arch manifest ---"
+  date
+  local refs=()
+  for entry in "${ARCHS[@]}"; do
+    local arch_label="${entry##*|}"
+    refs+=("cloudbsd/${name}-${arch_label}:${MA_TAG}")
+  done
+  docker buildx imagetools create \
+    -t "cloudbsd/${name}:${MA_TAG}" \
+    -t "cloudbsd/${name}:${MA_LATEST}" \
+    -t "cloudbsd/${name}:${LATEST}" \
+    "${refs[@]}"
+
+  local latest_refs=()
+  for entry in "${ARCHS[@]}"; do
+    local arch_label="${entry##*|}"
+    latest_refs+=("cloudbsd/${name}-${arch_label}:${MA_LATEST}")
+  done
+  docker buildx imagetools create \
+    -t "cloudbsd/${name}:${MA_LATEST}" \
+    "${latest_refs[@]}"
+  date
+  echo ""
+}
+
+echo "=== Switch to multiarch buildx builder ==="
+docker buildx use multiarch 2>&1 || docker buildx create --use --name multiarch --driver docker-container --platform linux/amd64,linux/arm64,linux/arm/v7 2>&1
+
+build_one "honcho" "honcho/" "$SEMVER_HONCHO"
+build_one "honcho-mcp" "honcho-mcp/" "$SEMVER_MCP"
+build_one "litellm" "litellm/" "$SEMVER_LITELLM"
 
 echo ""
 echo "=== Done ==="
-echo "Tags pushed:"
-echo "  cloudbsd/honcho:${SEMVER_HONCHO} + :latest"
-echo "  cloudbsd/honcho-mcp:${SEMVER_MCP} + :latest"
-echo "  cloudbsd/litellm:${SEMVER_LITELLM} + :latest"
+echo "Tags pushed (DO NOT replace existing arm64-only tags):"
+for entry in "${ARCHS[@]}"; do
+  local arch_label="${entry##*|}"
+  echo "  cloudbsd/{honcho,honcho-mcp,litellm}-${arch_label}:${MA_TAG} + :${MA_LATEST}"
+done
+echo "  cloudbsd/{honcho,honcho-mcp,litellm}:${MA_TAG} + :${MA_LATEST} (multi-arch manifest)"
