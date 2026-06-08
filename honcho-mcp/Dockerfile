@@ -12,7 +12,7 @@ COPY mcp-src/wrangler.toml mcp-src/tsconfig.json ./
 COPY mcp-src/src ./src
 COPY patches/config.ts ./src/config.ts
 
-RUN npm ci --ignore-scripts --omit=dev
+RUN npm ci --ignore-scripts
 
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
