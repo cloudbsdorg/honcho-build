@@ -14,7 +14,8 @@ reproducible images and pushes them to `cloudbsd/*` on Docker Hub.
 ## Hard guarantee: NO SECRETS
 
 **Zero** credentials are baked into any image. The `scripts/scan-secrets.sh`
-pre-push guard reads actual secret values from `/home/mlapointe/litellm/.env`
+pre-push guard reads actual secret values from the .env file whose path is
+passed as its first argument (`build-and-push.sh` passes `$LITELLM_ENV`)
 on dgx at runtime and blocks the push if any of them appear in any image
 layer. The script itself contains only env var names, never values.
 
