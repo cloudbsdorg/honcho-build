@@ -18,7 +18,7 @@ docker build -t cloudbsd/litellm:test litellm/
 
 echo ""
 echo "=== Secret scan (abort if any image contains a known secret) ==="
-bash scripts/scan-secrets.sh /home/mlapointe/litellm/.env
+bash scripts/scan-secrets.sh "${LITELLM_ENV:?set LITELLM_ENV to the .env path}"
 
 echo ""
 echo "=== MCP hardening test (abort if fail-loud patch is missing) ==="
